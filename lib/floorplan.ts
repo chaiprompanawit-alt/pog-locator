@@ -11,7 +11,7 @@ export type FloorplanData = {
 
 // "1L3-1" → "1L3" (ตัดเลขท้าย -N ออก เหลือชื่อทางเดิน)
 export function aisleOf(mod: string): string {
-  return (mod || "").replace(/-\d+$/, "");
+  return (mod || "").replace(/-\d+[A-Z]?$/, "");
 }
 
 export type BayHit =
@@ -29,7 +29,8 @@ function bbox(rects: Rect[]): Rect {
 
 /** หาตำแหน่งของ Mod บนแปลน: ตรงตัวก่อน, ไม่เจอลองทั้งทางเดิน, สุดท้ายไม่มี */
 export function findBay(data: FloorplanData, mod: string): BayHit {
-  const exact = data.bays[mod];
+  // "1L10-5B" = ผังอื่นที่วางเบย์ 1L10-5 เดียวกัน (ดู SHARED_BAYS ฝั่งเดสก์ท็อป) → ปักที่เบย์จริง
+  const exact = data.bays[mod] ?? data.bays[(mod || "").replace(/(-\d+)[A-Z]$/, "$1")];
   if (exact) return { kind: "exact", code: mod, rect: exact };
 
   const aisle = aisleOf(mod);
